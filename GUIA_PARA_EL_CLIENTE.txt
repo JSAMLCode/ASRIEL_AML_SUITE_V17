@@ -1,0 +1,43 @@
+GUÍA DE INSTALACIÓN Y USO - ASRIEL AML SUITE
+==============================================
+
+Hola,
+
+Para ejecutar este sistema de Gestión de Riesgo en su computadora, necesitamos instalar un programa llamado XAMPP. Este programa permite que su computadora funcione como un servidor seguro para la aplicación.
+
+PASO 1: INSTALAR EL MOTOR (XAMPP) - SOLO UNA VEZ
+------------------------------------------------
+1.  La aplicación NO funcionará sin esto.
+2.  Descargue XAMPP para Windows aquí:
+    https://www.apachefriends.org/es/index.html
+
+    (Seleccione la versión que dice "8.2.12 / PHP 8.2.12" o similar).
+
+3.  Ejecute el archivo descargado para instalarlo.
+4.  Durante la instalación:
+    -   Puede darle "Siguiente" a todo.
+    -   Asegúrese de que se instale en la carpeta defecto: C:\xampp
+    -   Puede desmarcar casillas como "MySQL", "FileZilla", "Mercury", "Tomcat" si desea una instalación más rápida, pero DEBE dejar marcados "Apache" y "PHP".
+
+5.  Una vez finalizado, cierre el panel de control de XAMPP si se abre. No lo necesitamos abierto.
+
+PASO 2: INICIAR EL SISTEMA
+--------------------------
+1.  Dentro de la carpeta de este proyecto, encontrará un archivo llamado:
+    INICIAR_SISTEMA.bat (Puede verse como "INICIAR_SISTEMA" con un icono de engranaje).
+
+2.  Haga doble clic en él.
+
+3.  Se abrirá una ventana negra. NO LA CIERRE.
+    Espere unos segundos y el sistema abrirá automáticamente su navegador (Chrome, Edge, etc.) con la pantalla de inicio de sesión.
+
+4.  Si la ventana negra le pide una ruta, escriba: C:\xampp
+
+PASO 3: INGRESAR
+----------------
+Usuario: oficial
+Clave:   asriel2026
+
+NOTA IMPORTANTE:
+-   La ventana negra debe permanecer abierta mientras use el sistema.
+-   Para apagar el sistema, simplemente cierre esa ventana negra.

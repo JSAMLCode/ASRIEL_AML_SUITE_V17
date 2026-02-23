@@ -1,0 +1,309 @@
+<?php
+require_once 'risk_engine.php';
+$msg = "";
+$stats = ['total' => 0, 'bajo' => 0, 'medio' => 0, 'alto' => 0, 'pep' => 0, 'inusual' => 0];
+
+// Lógica Batch
+if (isset($_POST['run_batch'])) {
+    $engine = new RiskEngine();
+    $res = $engine->runBatch();
+    if ($res['status'] == 'success') {
+        $msg = "Proceso Batch Finalizado: " . $res['stats']['total'] . " expedientes analizados.";
+        $stats = $res['stats'];
+    } else {
+        $msg = "Error: " . $res['msg'];
+    }
+} elseif (file_exists('resultado_matriz_riesgo.csv')) {
+    $f = fopen('resultado_matriz_riesgo.csv', 'r');
+    fgets($f);
+    while ($row = fgetcsv($f, 0, ';')) {
+        if (count($row) < 4)
+            continue;
+        $stats['total']++;
+        if (strpos($row[3], 'BAJO') !== false)
+            $stats['bajo']++;
+        elseif (strpos($row[3], 'MEDIO') !== false)
+            $stats['medio']++;
+        else
+            $stats['alto']++;
+        if (strpos($row[3], 'PEP') !== false)
+            $stats['pep']++;
+        // Simulación de "Operación Inusual" basada en criterios Pirani (Monto alto + Riesgo Alto)
+        // Col 3 = Riesgo, Col 4 = Monto (Added in RiskEngine)
+        if (strpos($row[3], 'ALTO') !== false && isset($row[4]) && (float) $row[4] > 2000)
+            $stats['inusual']++;
+    }
+    fclose($f);
+}
+?>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASRIEL AML | Command Center</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <!-- Iconos BS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="d-flex">
+        <!-- Sidebar Consistent with Evaluar.php -->
+        <div class="sidebar d-flex flex-column flex-shrink-0 p-3 bg-dark text-white" style="height: 100vh;">
+            <a href="index.php"
+                class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+                <span class="fs-4 fw-bold">ASRIEL AML</span>
+            </a>
+            <hr>
+            <ul class="nav nav-pills flex-column mb-auto">
+                <li><a href="index.php" class="nav-link active"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a>
+                </li>
+                <li><a href="evaluar.php" class="nav-link text-white"><i class="bi bi-person-check me-2"></i> Nueva
+                        Evaluación</a></li>
+                <li><a href="bitacora.php" class="nav-link text-white"><i class="bi bi-journal-text me-2"></i>
+                        Bitácora</a></li>
+            </ul>
+            <hr>
+            <div class="dropdown">
+                <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+                    data-bs-toggle="dropdown">
+                    <strong><?php echo htmlspecialchars($_SESSION['username'] ?? 'Usuario'); ?></strong>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+                    <li><a class="dropdown-item" href="index.php?action=logout"><i
+                                class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1 p-4" style="height: 100vh; overflow-y: auto;">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">Visión General de Riesgo</h2>
+                    <p class="text-muted mb-0 small">Monitoreo en tiempo real de la exposición AML</p>
+                </div>
+                <form method="POST">
+                    <button type="submit" name="run_batch" class="btn btn-primary shadow-sm fw-bold px-4">
+                        <i class="fas fa-sync-alt me-2"></i> Actualizar Análisis
+                    </button>
+                </form>
+            </div>
+
+            <?php if ($msg): ?>
+                <div class="alert alert-success shadow-sm border-0 rounded-3 mb-4">
+                    <i class="fas fa-check-circle me-2"></i> <?php echo $msg; ?>
+                </div>
+            <?php endif; ?>
+
+            <!-- KPI ROW -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card border-bottom border-4 border-primary">
+                        <div class="stat-value"><?php echo $stats['total']; ?></div>
+                        <div class="stat-label">Clientes Activos</div>
+                        <i class="fas fa-users stat-icon text-primary"></i>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card border-bottom border-4 border-warning">
+                        <div class="stat-value"><?php echo $stats['medium'] ?? 0; ?></div>
+                        <div class="stat-label">Riesgo Medio</div>
+                        <i class="fas fa-exclamation-circle stat-icon text-warning"></i>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card border-bottom border-4 border-danger">
+                        <div class="stat-value"><?php echo $stats['high'] ?? 0; ?></div>
+                        <div class="stat-label">Riesgo Alto (Crítico)</div>
+                        <i class="fas fa-radiation-alt stat-icon text-danger"></i>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card border-bottom border-4 border-dark">
+                        <div class="stat-value"><?php echo $stats['pep'] ?? 0; ?></div>
+                        <div class="stat-label">PEPs Identificados</div>
+                        <i class="fas fa-user-secret stat-icon text-dark"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANALYTICS ROW -->
+            <div class="row g-4">
+                <!-- CHARTS COLUMN -->
+                <div class="col-lg-8">
+                    <!-- BAR CHART -->
+                    <div class="chart-container mb-4">
+                        <h5 class="section-title">Distribución de la Cartera</h5>
+                        <canvas id="riskChart"></canvas>
+                    </div>
+
+                    <!-- PIE CHART & MAP ROW -->
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="chart-container h-100">
+                                <h5 class="section-title">Composición de Riesgo</h5>
+                                <div style="height: 250px; position: relative;">
+                                    <canvas id="riskPieChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container h-100">
+                                <h5 class="section-title">Jurisdicciones de Clientes</h5>
+                                <p class="small text-muted mb-2">Concentración Geográfica de Riesgo</p>
+                                <!-- Placeholder for Map -->
+                                <div id="jurisdictionMap"
+                                    style="height: 250px; background-color: #f8f9fa; border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg"
+                                        style="width: 100%; opacity: 0.3; position: absolute;">
+                                    <div style="position: relative; z-index: 10; text-align: center;">
+                                        <h2 class="text-primary fw-bold mb-0">Panamá</h2>
+                                        <small class="text-muted">Principal Jurisdicción (95%)</small>
+                                        <div class="mt-2">
+                                            <span class="badge bg-warning text-dark me-1">Venezuela (3%)</span>
+                                            <span class="badge bg-secondary me-1">Colombia (1%)</span>
+                                            <span class="badge bg-secondary">Otros (1%)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ALERTS COLUMN -->
+                <div class="col-lg-4">
+                    <div class="chart-container h-100">
+                        <h5 class="section-title">Matriz de Riesgo Simplificada</h5>
+                        <p class="small text-muted mb-3">Concentración de clientes por nivel de riesgo.</p>
+
+                        <div class="list-group list-group-flush mb-4">
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="text-danger fw-bold"><i class="fas fa-square me-2"></i> Alto</span>
+                                <span class="badge bg-danger rounded-pill"><?php echo $stats['high'] ?? 0; ?></span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="text-warning fw-bold"><i class="fas fa-square me-2"></i> Medio</span>
+                                <span
+                                    class="badge bg-warning text-dark rounded-pill"><?php echo $stats['medium'] ?? 0; ?></span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="text-success fw-bold"><i class="fas fa-square me-2"></i> Bajo</span>
+                                <span class="badge bg-success rounded-pill"><?php echo $stats['bajo'] ?? 0; ?></span>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Alerts Section -->
+                        <h5 class="section-title text-danger mt-4"><i class="fas fa-bell me-2"></i>Alertas de Riesgo
+                        </h5>
+                        <div class="p-3 bg-light rounded border border-danger mb-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <h2 class="mb-0 me-3 fw-bold text-danger"><?php echo $stats['inusual'] ?? 0; ?></h2>
+                                <small class="text-uppercase fw-bold text-secondary">Operaciones Inusuales</small>
+                            </div>
+                            <p class="small text-muted mb-0" style="line-height: 1.4;">
+                                Detectado automáticamente por el motor de análisis basado en el archivo CSV subido.
+                                <br><br>
+                                <strong>Criterio:</strong> Transacciones > $2,000 acumulados en clientes con Perfil de
+                                Riesgo ALTO.
+                            </p>
+                        </div>
+                        <div class="alert alert-info d-flex align-items-start small">
+                            <i class="bi bi-info-circle-fill me-2 mt-1"></i>
+                            <div>
+                                <strong>¿Cómo funciona?</strong> No requiere subir archivos adicionales. El sistema
+                                analiza la columna 'Monto' del archivo histórico procesado y cruza la información con el
+                                Nivel de Riesgo calculado.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Configuración Gráfico Barras
+        const ctx = document.getElementById('riskChart').getContext('2d');
+        const riskChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Bajo', 'Medio', 'Alto', 'PEP'],
+                datasets: [{
+                    label: '# Clientes',
+                    data: [
+                        <?php echo $stats['bajo']; ?>, 
+                       <?php echo $stats['medio']; ?>, 
+                       <?php echo $stats['alto']; ?>,
+                        <?php echo $stats['pep']; ?>
+                    ],
+                    backgroundColor: [
+                        'rgba(25, 135, 84, 0.7)',
+                        'rgba(255, 193, 7, 0.7)',
+                        'rgba(220, 53, 69, 0.7)',
+                        'rgba(33, 37, 41, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(25, 135, 84, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(220, 53, 69, 1)',
+                        'rgba(33, 37, 41, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Configuración Gráfico Pastel (Pie Chart)
+        const ctxPie = document.getElementById('riskPieChart').getContext('2d');
+        const riskPieChart = new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: ['Bajo', 'Medio', 'Alto'],
+                datasets: [{
+                    data: [
+                        <?php echo $stats['bajo']; ?>, 
+                       <?php echo $stats['medio']; ?>, 
+                       <?php echo $stats['alto']; ?>
+                    ],
+                    backgroundColor: [
+                        '#198754', // Success Green
+                        '#ffc107', // Warning Yellow
+                        '#dc3545'  // Danger Red
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { boxWidth: 12 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

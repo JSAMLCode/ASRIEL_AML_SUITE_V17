@@ -1,0 +1,192 @@
+{
+  "meta": {
+    "version": "18.0",
+    "change": "Metodología 5 Factores SBP"
+  },
+  "factors": [
+    {
+      "id": "factor_profile",
+      "name": "1. Cliente (Perfil)",
+      "weight": 0.25,
+      "category": "Factor Cliente",
+      "options": [
+        {
+          "value": "1",
+          "label": "Asalariado Sector Gobierno/Multinacional",
+          "score": 1,
+          "desc": "Ingreso estable, altamente verificable"
+        },
+        {
+          "value": "2",
+          "label": "Asalariado Sector Privado (Pyme)",
+          "score": 2,
+          "desc": "Ingreso verificable, riesgo medio estabilidad"
+        },
+        {
+          "value": "1_pensionado",
+          "label": "Jubilado / Pensionado",
+          "score": 1,
+          "desc": "Ingreso estatal garantizado (CSS)"
+        },
+        {
+          "value": "4",
+          "label": "Profesional Independiente",
+          "score": 4,
+          "desc": "Requiere mayor DD para validar origen"
+        },
+        {
+          "value": "5",
+          "label": "PEP (Persona Expuesta Políticamente)",
+          "score": 5,
+          "desc": "Bloqueante. Requiere Aprobación Alta Gerencia"
+        }
+      ]
+    },
+    {
+      "id": "factor_product",
+      "name": "2. Producto y Monto",
+      "weight": 0.20,
+      "category": "Factor Producto",
+      "options": [
+        {
+          "value": "1",
+          "label": "Factoring Consumo < $1,000",
+          "score": 1,
+          "desc": "Baja materialidad"
+        },
+        {
+          "value": "3",
+          "label": "Factoring Consumo $1,000 - $5,000",
+          "score": 3,
+          "desc": "Umbral medio"
+        },
+        {
+          "value": "5_high",
+          "label": "Factoring Consumo > $5,000",
+          "score": 5,
+          "desc": "Alta materialidad"
+        },
+        {
+          "value": "5_commercial",
+          "label": "Factoring Comercial (Personas Jurídicas)",
+          "score": 5,
+          "desc": "Fuera del apetito de riesgo"
+        }
+      ]
+    },
+    {
+      "id": "factor_channel",
+      "name": "3. Canal de Distribución",
+      "weight": 0.25,
+      "category": "Factor Canal",
+      "options": [
+        {
+          "value": "1",
+          "label": "Descuento Directo (Planilla)",
+          "score": 1,
+          "desc": "Riesgo Mínimo. Trazabilidad absoluta"
+        },
+        {
+          "value": "2",
+          "label": "ACH / Transferencia Bancaria",
+          "score": 2,
+          "desc": "Trazable, requiere validar titularidad"
+        },
+        {
+          "value": "3",
+          "label": "Pago por Ventanilla (Banco)",
+          "score": 3,
+          "desc": "Trazable por banco, pierde inmediatez"
+        },
+        {
+          "value": "5",
+          "label": "Efectivo / Depósitos Anónimos",
+          "score": 5,
+          "desc": "Alto Riesgo. Rompe trazabilidad"
+        }
+      ]
+    },
+    {
+      "id": "factor_jurisdiction",
+      "name": "4. Jurisdicción (Geografía)",
+      "weight": 0.15,
+      "category": "Factor Jurisdicción",
+      "options": [
+        {
+          "value": "2",
+          "label": "Panamá (Urbano)",
+          "score": 2,
+          "desc": "Riesgo país estándar"
+        },
+        {
+          "value": "4",
+          "label": "Panamá (Zonas Fronterizas/Riesgo)",
+          "score": 4,
+          "desc": "Darién, Colón, Guna Yala"
+        },
+        {
+          "value": "3",
+          "label": "Extranjero (Residente en Panamá)",
+          "score": 3,
+          "desc": "Requiere estatus migratorio vigente"
+        },
+        {
+          "value": "5",
+          "label": "Vínculo con Listas Grises/Negras",
+          "score": 5,
+          "desc": "Prohibido o DDR inmediato"
+        }
+      ]
+    },
+    {
+      "id": "factor_history",
+      "name": "5. Transaccionalidad Histórica",
+      "weight": 0.15,
+      "category": "Factor Transaccionalidad",
+      "options": [
+        {
+          "value": "1",
+          "label": "Pagos exactos y recurrentes (>12 meses)",
+          "score": 1,
+          "desc": "Validación Pasiva"
+        },
+        {
+          "value": "4",
+          "label": "Pagos irregulares / Abonos extraños",
+          "score": 4,
+          "desc": "Alerta de posible estructuración"
+        },
+        {
+          "value": "5",
+          "label": "Pre-cancelación temprana en efectivo",
+          "score": 5,
+          "desc": "Alerta Roja. Tipología de integración"
+        },
+        {
+          "value": "2",
+          "label": "Cliente Nuevo / Sin Historial",
+          "score": 2,
+          "desc": "Valoración estándar para clientes nuevos"
+        }
+      ]
+    }
+  ],
+  "risk_levels": {
+    "low": {
+      "max": 2.50,
+      "label": "Bajo",
+      "color": "success"
+    },
+    "medium": {
+      "min": 2.51,
+      "max": 3.99,
+      "label": "Medio",
+      "color": "warning"
+    },
+    "high": {
+      "min": 4.0,
+      "label": "Alto",
+      "color": "danger"
+    }
+  }
+}

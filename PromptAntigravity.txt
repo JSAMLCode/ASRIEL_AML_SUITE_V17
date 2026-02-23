@@ -1,0 +1,79 @@
+Hola Antigravity.
+
+Actúa como un Arquitecto de Software Senior especializado en GRC (Governance, Risk & Compliance).
+
+Necesito que construyas una Aplicación Web en PHP 8.2 (Nativo) para la gestión de riesgos de lavado de dinero (AML). La aplicación debe ser un "Sistema Integral" que funcione en un servidor local (XAMPP) sin dependencias externas complejas.
+
+OBJETIVO DEL SISTEMA:
+Proveer una interfaz unificada para que los oficiales de cumplimiento de la financiera ASRIEL S.A. puedan:
+
+Ver un Dashboard con el estado de riesgo de la cartera.
+
+Evaluar clientes individuales mediante un formulario web.
+
+Procesar masivamente archivos CSV históricos.
+
+Consultar una bitácora de auditoría.
+
+INSUMO CRÍTICO (LÓGICA DE NEGOCIO):
+Adjunto encontrarás el archivo risk_matrix_schema_v16.json.
+
+IMPORTANTE: Debes programar la clase RiskEngine siguiendo ESTRICTAMENTE las reglas y pesos definidos en este JSON.
+
+Regla de Oro 1 (Factoring): Si el Canal de Vinculación es "Compra de Cartera", el puntaje base es 3 (Riesgo Medio) por ser riesgo heredado. Solo "Presencial" da 1 (Bajo).
+
+Regla de Oro 2 (PEP): Si es PEP, el riesgo es ALTO automáticamente (Override).
+
+REQUERIMIENTOS TÉCNICOS:
+
+Estructura de Archivos:
+
+risk_engine.php: Lógica de cálculo (Backend).
+
+index.php: Dashboard principal.
+
+evaluar.php: Formulario de evaluación individual.
+
+bitacora.php: Visor de historial.
+
+INICIAR_SISTEMA.bat: Script de Windows para lanzar el servidor.
+
+Interfaz: Usa Bootstrap 5 para un diseño limpio y profesional (Sidebar, Cards, Badges de colores).
+
+Persistencia:
+
+Usa archivos CSV (bitacora_evaluaciones.csv y resultado_matriz_riesgo.csv) como base de datos ligera.
+
+Implementa bloqueo de escritura (flock o validación IsWritable) para evitar errores si el archivo está abierto en Excel.
+
+Seguridad: Implementa un login de sesión simple (Usuario: oficial, Pass: asriel2026).
+
+ENTREGABLES ESPERADOS:
+Genera el código completo y funcional para todos los archivos mencionados, listo para ser copiado en una carpeta htdocs.
+
+{
+  "meta": { "version": "17.1", "change": "Tesis de Mitigación Completa" },
+  "factors": [
+    {
+      "id": "linking_channel",
+      "name": "Vinculación",
+      "weight": 0.15,
+      "rules": [
+        { "condition": "Presencial", "score": 1 },
+        { "condition": "Compra Cartera AND Amount <= 1000 AND Source==Salary AND Pay==Safe", "score": 1, "note": "Mitigated Micro-Factoring" },
+        { "condition": "Compra Cartera AND (Amount > 1000 OR Source!=Salary)", "score": 3, "note": "Unmitigated Inherited Risk" }
+      ]
+    },
+    { "id": "profession", "weight": 0.15 },
+    { "id": "income_source", "weight": 0.15 },
+    { "id": "person_type", "weight": 0.05 },
+    { "id": "pep", "weight": 0.00, "action": "TRIGGER" },
+    { "id": "product_type", "weight": 0.02 },
+    { "id": "loan_amount", "weight": 0.03 },
+    { "id": "trans_channel", "weight": 0.10 },
+    { "id": "nationality", "weight": 0.10 },
+    { "id": "domicile", "weight": 0.05 },
+    { "id": "monthly_fee", "weight": 0.15 },
+    { "id": "history", "weight": 0.10 }
+  ]
+}

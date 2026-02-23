@@ -1,0 +1,29 @@
+GUIA DE INSTALACION Y USO - ASRIEL AML SUITE
+==============================================
+
+1. REQUISITOS
+   - Sistema Operativo: Windows 10/11
+   - No requiere instalación de software adicional (el sistema incluye su propio servidor).
+
+2. INICIAR EL SISTEMA
+   - Ubique la carpeta "ASRIEL_AML SUITE" (puede estar en C:, D:, E: o F:).
+   - Haga doble clic en el archivo "INICIAR_SISTEMA.bat".
+   - Se abrirá una ventana negra (consola): NO LA CIERRE.
+   - Espere unos segundos y el sistema abrirá automáticamente su navegador en el "Panel de Control".
+
+3. USUARIO Y CONTRASEÑA
+   - Usuario: oficial
+   - Clave:   asriel2026
+
+4. USO DEL SISTEMA
+   - Dashboard: Vista general del estado de riesgo.
+   - Nueva Evaluación: Formulario para evaluar clientes individuales bajo la nueva metodología SBP.
+   - Bitácora: Historial de todas las evaluaciones realizadas.
+   - Procesar Cartera: Botón en el Dashboard para procesar masivamente archivos CSV.
+
+5. SOLUCION DE PROBLEMAS
+   - Si el navegador no abre: Escriba manualmente "http://localhost:8000" en Chrome o Edge.
+   - Si aparece "Puerto ocupado": Cierre otras aplicaciones que usen el puerto 8000 o reinicie la PC.
+   - Si no encuentra PHP: El sistema le pedirá la ruta de su carpeta XAMPP/PHP.
+
+Soporte Técnico: Asriel S.A.
