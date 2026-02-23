@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
@@ -17,13 +17,14 @@
 
     <style>
         :root {
-            /* Premium Dark Mode Colors */
+            /* Premium Dark Mode Colors (Default) */
             --bg-color: #0b0f19;
             --surface-color: rgba(22, 28, 45, 0.7);
             --surface-hover: rgba(30, 38, 59, 0.8);
             --border-color: rgba(255, 255, 255, 0.06);
             --text-primary: #ffffff;
             --text-secondary: #94a3b8;
+            --sidebar-bg: rgba(11, 15, 25, 0.8);
 
             /* Accents */
             --accent-primary: #135bec;
@@ -40,6 +41,22 @@
 
             /* Gradients */
             --glass-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%);
+            --bg-gradient: radial-gradient(circle at 15% 50%, rgba(19, 91, 236, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(239, 68, 68, 0.05) 0%, transparent 50%);
+        }
+
+        [data-theme="light"] {
+            /* Light Mode Overrides */
+            --bg-color: #f1f5f9;
+            --surface-color: rgba(255, 255, 255, 0.8);
+            --surface-hover: rgba(255, 255, 255, 1);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --sidebar-bg: rgba(255, 255, 255, 0.85);
+            --glass-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 100%);
+            --bg-gradient: radial-gradient(circle at 15% 50%, rgba(19, 91, 236, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(239, 68, 68, 0.04) 0%, transparent 50%);
         }
 
         body {
@@ -47,13 +64,12 @@
             padding: 0;
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-color);
-            background-image:
-                radial-gradient(circle at 15% 50%, rgba(19, 91, 236, 0.08) 0%, transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(239, 68, 68, 0.05) 0%, transparent 50%);
+            background-image: var(--bg-gradient);
             color: var(--text-primary);
             min-height: 100vh;
             display: flex;
             overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         /* Glassmorphism Classes */
@@ -63,8 +79,9 @@
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--border-color);
             border-radius: 16px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
             background-image: var(--glass-gradient);
+            transition: all 0.3s ease;
         }
 
         /* Sidebar Navigation */
@@ -78,15 +95,16 @@
             flex-direction: column;
             padding: 24px;
             box-sizing: border-box;
-            background: rgba(11, 15, 25, 0.8);
+            background: var(--sidebar-bg);
             border-right: 1px solid var(--border-color);
             z-index: 100;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            justify-content: space-between;
             font-size: 24px;
             font-weight: 800;
             letter-spacing: -0.5px;
@@ -94,9 +112,24 @@
             color: var(--text-primary);
         }
 
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
         .brand .highlight {
             color: var(--accent-primary);
             text-shadow: 0 0 20px var(--accent-primary-glow);
+        }
+
+        .close-sidebar {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
         }
 
         .nav-menu {
@@ -131,13 +164,41 @@
         }
 
         .nav-item.active {
-            color: var(--text-primary);
+            color: #ffffff;
+            /* Always white text on active primary bg */
             background: var(--accent-primary);
             box-shadow: 0 4px 15px var(--accent-primary-glow);
         }
 
-        .sidebar-user {
+        .sidebar-bottom {
             margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--surface-hover);
+        }
+
+        .sidebar-user {
             display: flex;
             align-items: center;
             gap: 12px;
@@ -157,6 +218,8 @@
             justify-content: center;
             font-weight: bold;
             font-size: 14px;
+            color: white;
+            flex-shrink: 0;
         }
 
         /* Main Content Area */
@@ -165,6 +228,7 @@
             padding: 32px 48px;
             flex-grow: 1;
             box-sizing: border-box;
+            transition: margin-left 0.3s ease;
         }
 
         .topbar {
@@ -172,6 +236,18 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 40px;
+            gap: 16px;
+        }
+
+        .toggle-sidebar-btn {
+            display: none;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 20px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
         }
 
         .page-title h1 {
@@ -202,6 +278,7 @@
             gap: 10px;
             transition: all 0.3s ease;
             box-shadow: 0 4px 15px var(--accent-primary-glow);
+            white-space: nowrap;
         }
 
         .btn-primary:hover {
@@ -254,6 +331,7 @@
             top: 24px;
             font-size: 48px;
             opacity: 0.1;
+            color: var(--text-primary);
             z-index: 0;
         }
 
@@ -338,7 +416,7 @@
 
         .jur-progress-bg {
             height: 12px;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(128, 128, 128, 0.2);
             border-radius: 6px;
             overflow: hidden;
         }
@@ -347,7 +425,7 @@
             height: 100%;
             border-radius: 6px;
             transition: width 1s ease-out;
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         }
 
         .jur-panama .jur-progress-fill {
@@ -384,6 +462,7 @@
             align-items: center;
             justify-content: center;
             font-size: 28px;
+            flex-shrink: 0;
         }
 
         .alert-details h3 {
@@ -418,6 +497,10 @@
             transition: opacity 0.3s ease;
         }
 
+        [data-theme="light"] .loader-overlay {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
         .loader-overlay.active {
             opacity: 1;
             pointer-events: all;
@@ -426,7 +509,7 @@
         .spinner {
             width: 60px;
             height: 60px;
-            border: 4px solid rgba(255, 255, 255, 0.1);
+            border: 4px solid rgba(128, 128, 128, 0.2);
             border-top-color: var(--accent-primary);
             border-radius: 50%;
             animation: spin 1s linear infinite;
@@ -438,25 +521,57 @@
             }
         }
 
+        /* Mobile Responsiveness Overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 90;
+            backdrop-filter: blur(4px);
+        }
+
         @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
             .sidebar {
-                width: 80px;
-                padding: 20px 10px;
+                transform: translateX(-100%);
             }
 
-            .brand span,
-            .nav-item span,
-            .sidebar-user .user-info {
-                display: none;
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+
+            .close-sidebar {
+                display: block;
+            }
+
+            .toggle-sidebar-btn {
+                display: block;
             }
 
             .main-content {
-                margin-left: 80px;
-                padding: 24px;
+                margin-left: 0;
+                padding: 24px 16px;
             }
 
-            .kpi-grid {
-                grid-template-columns: repeat(2, 1fr);
+            .topbar {
+                flex-wrap: wrap;
+            }
+
+            .page-title h1 {
+                font-size: 24px;
             }
 
             .dashboard-row {
@@ -466,45 +581,59 @@
             .alerts-section {
                 grid-template-columns: 1fr;
             }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
 
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
     <!-- Sidebar -->
-    <nav class="sidebar glass-panel"
+    <nav class="sidebar glass-panel" id="sidebar"
         style="border-radius: 0; border-top: none; border-bottom: none; border-left: none;">
         <div class="brand">
-            <i class="fas fa-shield-alt highlight"></i>
-            <span>ASRIEL</span>
+            <div class="brand-logo">
+                <i class="fas fa-shield-alt highlight"></i>
+                <span>ASRIEL</span>
+            </div>
+            <button class="close-sidebar" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
         </div>
 
         <div class="nav-menu">
-            <a href="#" class="nav-item active">
+            <a href="index.html" class="nav-item active">
                 <i class="fas fa-chart-pie"></i>
                 <span>Dashboard</span>
             </a>
-            <a href="evaluar.php" class="nav-item">
+            <a href="evaluar.html" class="nav-item">
                 <i class="fas fa-user-check"></i>
                 <span>Evaluación Individual</span>
             </a>
-            <a href="bitacora.php" class="nav-item">
-                <i class="fas fa-history"></i>
-                <span>Bitácora Auditoría</span>
-            </a>
+            <!-- Removed Bitacora for now, as it needs server -->
             <a href="resultado_matriz_riesgo.csv" class="nav-item" target="_blank">
                 <i class="fas fa-file-csv"></i>
                 <span>Descargar Data</span>
             </a>
         </div>
 
-        <div class="sidebar-user">
-            <div class="avatar">OC</div>
-            <div class="user-info">
-                <div style="font-weight: 600; font-size: 14px;">Oficial Cumplimiento</div>
-                <div style="font-size: 12px; color: var(--status-low); display: flex; align-items: center; gap: 4px;">
-                    <i class="fas fa-circle" style="font-size: 8px;"></i> En línea
+        <div class="sidebar-bottom">
+            <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn">
+                <i class="fas fa-sun"></i> Modo Claro
+            </button>
+
+            <div class="sidebar-user">
+                <div class="avatar">OC</div>
+                <div class="user-info">
+                    <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">Oficial Cumplimiento</div>
+                    <div
+                        style="font-size: 12px; color: var(--status-low); display: flex; align-items: center; gap: 4px;">
+                        <i class="fas fa-circle" style="font-size: 8px;"></i> En línea
+                    </div>
                 </div>
             </div>
         </div>
@@ -513,13 +642,18 @@
     <!-- Main Content -->
     <main class="main-content">
         <header class="topbar">
-            <div class="page-title">
-                <h1>Panel de Control de Riesgo</h1>
-                <p>Monitoreo de cartera y alertas tempranas AML/FT - v17.2</p>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <button class="toggle-sidebar-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="page-title">
+                    <h1>Panel de Control de Riesgo</h1>
+                    <p>Monitoreo de cartera y alertas tempranas AML/FT - v17.2</p>
+                </div>
             </div>
 
             <button class="btn-primary" onclick="simulateProcessing()">
-                <i class="fas fa-sync-alt"></i> Procesar Cartera
+                <i class="fas fa-sync-alt"></i> <span>Procesar Cartera</span>
             </button>
         </header>
 
@@ -620,13 +754,53 @@
     <div class="loader-overlay" id="loader">
         <div class="spinner"></div>
         <h2 style="margin-top: 24px;">Procesando Engine AML...</h2>
-        <p style="color: var(--text-secondary);">Recalculando perfiles de riesgo, por favor espere.</p>
+        <p style="color: var(--text-secondary);" id="loader-text">Recalculando perfiles de riesgo, por favor espere.</p>
     </div>
 
-    <!-- Scripts using native Fetch API to process CSV -->
     <script>
         // Formateador de números
         const formatNumber = (num) => new Intl.NumberFormat('en-US').format(num);
+
+        // Sidebar Toggle for Mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // Theme Management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('asriel_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeButton(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('asriel_theme', newTheme);
+
+            updateThemeButton(newTheme);
+
+            // Render chart again to match theme (text color changes)
+            if (riskChartInstance && currentGlobalData) {
+                renderChart(currentGlobalData);
+            }
+        }
+
+        function updateThemeButton(theme) {
+            const btn = document.getElementById('themeToggleBtn');
+            if (theme === 'light') {
+                btn.innerHTML = '<i class="fas fa-moon"></i> Modo Oscuro';
+            } else {
+                btn.innerHTML = '<i class="fas fa-sun"></i> Modo Claro';
+            }
+        }
+
+        let currentGlobalData = null;
 
         async function loadDashboardData() {
             try {
@@ -635,9 +809,8 @@
                 if (!response.ok) throw new Error("No se pudo cargar la data CSV.");
                 const text = await response.text();
 
-                // Parse CSV manual simple
+                // Parse CSV
                 const rows = text.split('\n').map(row => row.trim()).filter(row => row.length > 0);
-                const headers = rows[0].split(',');
 
                 let stats = {
                     total: 0, bajo: 0, medio: 0, alto: 0,
@@ -678,9 +851,7 @@
                 updateUI(stats);
 
             } catch (err) {
-                console.error("Error cargando dashboard:", err);
-                // Si falla (por ej. si no existe CSV o CORS), poner data local de prueba para demo
-                console.log("Cargando data de simulación para Netlify deploy...");
+                console.error("Error", err);
                 updateUI({
                     total: 541, bajo: 485, medio: 42, alto: 14,
                     panama: 512, extranjero: 29, inusuales: 3, pep: 1
@@ -689,13 +860,11 @@
         }
 
         function updateUI(stats) {
-            // Animar Contadores
             document.getElementById('kpi-total').innerText = formatNumber(stats.total);
             document.getElementById('kpi-bajo').innerText = formatNumber(stats.bajo);
             document.getElementById('kpi-medio').innerText = formatNumber(stats.medio);
             document.getElementById('kpi-alto').innerText = formatNumber(stats.alto);
 
-            // Jurisdiccion
             const pctPanama = stats.total > 0 ? ((stats.panama / stats.total) * 100).toFixed(1) : 0;
             const pctExt = stats.total > 0 ? ((stats.extranjero / stats.total) * 100).toFixed(1) : 0;
 
@@ -705,19 +874,19 @@
             document.getElementById('txt-extranjero').innerText = `${formatNumber(stats.extranjero)} (${pctExt}%)`;
             document.getElementById('bar-extranjero').style.width = `${pctExt}%`;
 
-            // Alertas
             document.getElementById('txt-inusuales').innerText = formatNumber(stats.inusuales);
             document.getElementById('txt-pep').innerText = formatNumber(stats.pep);
 
-            // Render Chart
-            renderChart([stats.bajo, stats.medio, stats.alto]);
+            currentGlobalData = [stats.bajo, stats.medio, stats.alto];
+            renderChart(currentGlobalData);
         }
 
         let riskChartInstance = null;
         function renderChart(dataValues) {
             const ctx = document.getElementById('riskChart').getContext('2d');
 
-            Chart.defaults.color = '#94a3b8';
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            Chart.defaults.color = isLight ? '#64748b' : '#94a3b8';
             Chart.defaults.font.family = 'Inter';
 
             if (riskChartInstance) riskChartInstance.destroy();
@@ -756,15 +925,17 @@
             const loader = document.getElementById('loader');
             loader.classList.add('active');
 
-            // Falso delay de procesamiento (3 segundos) y recargar
             setTimeout(() => {
                 loader.classList.remove('active');
                 loadDashboardData();
-            }, 3000);
+            }, 2500);
         }
 
-        // Init
-        document.addEventListener('DOMContentLoaded', loadDashboardData);
+        // Init App
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadDashboardData();
+        });
 
     </script>
 </body>

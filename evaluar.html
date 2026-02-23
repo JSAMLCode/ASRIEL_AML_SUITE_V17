@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Individual - ASRIEL AML SUITE</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Premium Dark Mode Colors (Default) */
+            --bg-color: #0b0f19;
+            --surface-color: rgba(22, 28, 45, 0.7);
+            --surface-hover: rgba(30, 38, 59, 0.8);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --sidebar-bg: rgba(11, 15, 25, 0.8);
+
+            /* Accents */
+            --accent-primary: #135bec;
+            --accent-primary-hover: #2563eb;
+            --accent-primary-glow: rgba(19, 91, 236, 0.3);
+
+            /* Status Colors */
+            --status-low: #10b981;
+            --status-low-glow: rgba(16, 185, 129, 0.2);
+            --status-medium: #f59e0b;
+            --status-medium-glow: rgba(245, 158, 11, 0.2);
+            --status-high: #ef4444;
+            --status-high-glow: rgba(239, 68, 68, 0.2);
+
+            /* Gradients */
+            --glass-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%);
+            --bg-gradient: radial-gradient(circle at 15% 50%, rgba(19, 91, 236, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(239, 68, 68, 0.05) 0%, transparent 50%);
+        }
+
+        [data-theme="light"] {
+            /* Light Mode Overrides */
+            --bg-color: #f1f5f9;
+            --surface-color: rgba(255, 255, 255, 0.8);
+            --surface-hover: rgba(255, 255, 255, 1);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --sidebar-bg: rgba(255, 255, 255, 0.85);
+            --glass-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 100%);
+            --bg-gradient: radial-gradient(circle at 15% 50%, rgba(19, 91, 236, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(239, 68, 68, 0.04) 0%, transparent 50%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: var(--surface-color);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            background-image: var(--glass-gradient);
+            transition: all 0.3s ease;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            box-sizing: border-box;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            z-index: 100;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 48px;
+            color: var(--text-primary);
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand .highlight {
+            color: var(--accent-primary);
+            text-shadow: 0 0 20px var(--accent-primary-glow);
+        }
+
+        .close-sidebar {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-item i {
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: var(--surface-hover);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            color: #ffffff;
+            background: var(--accent-primary);
+            box-shadow: 0 4px 15px var(--accent-primary-glow);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--surface-hover);
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-radius: 12px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 280px;
+            padding: 32px 48px;
+            flex-grow: 1;
+            box-sizing: border-box;
+            transition: margin-left 0.3s ease;
+            max-width: calc(100% - 280px);
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            gap: 16px;
+        }
+
+        .toggle-sidebar-btn {
+            display: none;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 20px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .page-title h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        .page-title p {
+            color: var(--text-secondary);
+            margin: 8px 0 0 0;
+            font-size: 15px;
+        }
+
+        /* Form Controls */
+        .form-section {
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+
+        .form-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        [data-theme="light"] .form-control {
+            background: rgba(255, 255, 255, 0.5);
+            border-color: rgba(0, 0, 0, 0.1);
+            color: #0f172a;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+        }
+
+        .factor-card {
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        [data-theme="light"] .factor-card {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .factor-card h4 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+
+        .factor-card p {
+            margin: 0 0 16px 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--accent-primary-glow);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-primary-glow);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-hover);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        /* Result Alert */
+        .result-alert {
+            display: none;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            align-items: center;
+            gap: 24px;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-alert.low {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.1) 0%, transparent 100%);
+            border-left: 4px solid var(--status-low);
+        }
+
+        .result-alert.medium {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.1) 0%, transparent 100%);
+            border-left: 4px solid var(--status-medium);
+        }
+
+        .result-alert.high {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.1) 0%, transparent 100%);
+            border-left: 4px solid var(--status-high);
+        }
+
+        .result-icon {
+            font-size: 32px;
+        }
+
+        .result-alert.low .result-icon {
+            color: var(--status-low);
+        }
+
+        .result-alert.medium .result-icon {
+            color: var(--status-medium);
+        }
+
+        .result-alert.high .result-icon {
+            color: var(--status-high);
+        }
+
+        .result-content h3 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .result-content p {
+            margin: 0;
+            color: var(--text-secondary);
+        }
+
+        /* Mobile Responsiveness Overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 90;
+            backdrop-filter: blur(4px);
+        }
+
+        @media print {
+            @page {
+                margin: 1cm;
+                size: A4;
+            }
+
+            body {
+                background: white !important;
+                color: black !important;
+                background-image: none !important;
+                font-size: 11px !important;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .sidebar,
+            .topbar,
+            .actions,
+            .theme-toggle-btn,
+            .mobile-toggle-btn,
+            .sidebar-overlay {
+                display: none !important;
+            }
+
+            .main-content {
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .glass-panel {
+                background: white !important;
+                border: 1px solid #ddd !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                color: black !important;
+                page-break-inside: avoid;
+            }
+
+            .form-control,
+            .form-select {
+                background: white !important;
+                border: 1px solid #ddd !important;
+                color: black !important;
+                appearance: none !important;
+                /* hide dropdown arrow */
+                background-image: none !important;
+            }
+
+            .form-title {
+                border-bottom: 2px solid #000;
+                color: black !important;
+            }
+
+            .result-alert {
+                background: white !important;
+                border: 2px solid black !important;
+                color: black !important;
+            }
+
+            .result-content h3,
+            .result-content p {
+                color: black !important;
+            }
+
+            .print-header {
+                display: block !important;
+                margin-bottom: 20px;
+                border-bottom: 2px solid #000;
+                padding-bottom: 10px;
+            }
+
+            .print-footer {
+                display: block !important;
+                margin-top: 40px;
+                text-align: center;
+            }
+
+            .signatures {
+                display: flex !important;
+                justify-content: space-around;
+                margin-top: 60px;
+            }
+
+            .sig-line {
+                border-top: 1px solid #000;
+                width: 200px;
+                text-align: center;
+                padding-top: 5px;
+                font-weight: bold;
+            }
+
+            /* Make inputs look like static text in print */
+            select,
+            input {
+                border: none !important;
+                border-bottom: 1px dashed #000 !important;
+                border-radius: 0 !important;
+                padding: 2px !important;
+            }
+        }
+
+        .print-header,
+        .print-footer,
+        .signatures {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+
+            .close-sidebar,
+            .toggle-sidebar-btn {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 24px 16px;
+                max-width: 100%;
+            }
+
+            .topbar {
+                flex-wrap: wrap;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar glass-panel" id="sidebar"
+        style="border-radius: 0; border-top: none; border-bottom: none; border-left: none;">
+        <div class="brand">
+            <div class="brand-logo">
+                <i class="fas fa-shield-alt highlight"></i>
+                <span>ASRIEL</span>
+            </div>
+            <button class="close-sidebar" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="evaluar.html" class="nav-item active">
+                <i class="fas fa-user-check"></i>
+                <span>Evaluación Individual</span>
+            </a>
+            <a href="resultado_matriz_riesgo.csv" class="nav-item" target="_blank">
+                <i class="fas fa-file-csv"></i>
+                <span>Descargar Data</span>
+            </a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn">
+                <i class="fas fa-sun"></i> Modo Claro
+            </button>
+
+            <div class="sidebar-user">
+                <div class="avatar">OC</div>
+                <div class="user-info">
+                    <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">Oficial Cumplimiento</div>
+                    <div
+                        style="font-size: 12px; color: var(--status-low); display: flex; align-items: center; gap: 4px;">
+                        <i class="fas fa-circle" style="font-size: 8px;"></i> En línea
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="print-header">
+            <h2>ASRIEL S.A. - Formulario de Debida Diligencia (DDR)</h2>
+            <p id="print-date"></p>
+        </div>
+
+        <header class="topbar">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <button class="toggle-sidebar-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="page-title">
+                    <h1>Evaluación Individual</h1>
+                    <p>Calcule y asigne perfil de riesgo a un cliente</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Result Alert -->
+        <div id="resultAlert" class="result-alert glass-panel">
+            <div class="result-icon"><i class="fas fa-shield-alt" id="resultIcon"></i></div>
+            <div class="result-content">
+                <h3 id="resultTitle">Riesgo Calculado</h3>
+                <p id="resultDesc">Score: 0 | Fecha: --</p>
+            </div>
+        </div>
+
+        <div class="glass-panel form-section" id="printSection">
+            <div class="form-title">
+                <i class="fas fa-file-contract text-secondary"></i> Información del Cliente
+            </div>
+
+            <form id="evaluationForm" onsubmit="event.preventDefault(); calculateRisk();">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="client_name" class="form-control" placeholder="Ej. Juan Pérez" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Identificación / RUC</label>
+                        <input type="text" id="client_id" class="form-control" placeholder="8-000-0000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Monto Solicitado (USD)</label>
+                        <input type="number" step="0.01" id="monto" class="form-control" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>País de Residencia</label>
+                        <input type="text" id="pais" class="form-control" value="Panamá" required>
+                    </div>
+                </div>
+
+                <div class="form-title" style="margin-top: 40px;">
+                    <i class="fas fa-list-ol text-secondary"></i> Factores de Riesgo
+                </div>
+
+                <div id="factorsContainer">
+                    <div style="text-align:center; padding: 40px; color: var(--text-secondary);">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom:10px;"></i>
+                        <br>Cargando schema de matriz de riesgo...
+                    </div>
+                </div>
+
+                <div class="actions d-print-none">
+                    <button type="button" class="btn-secondary" onclick="window.print()" id="btnPrint"
+                        style="display: none;">
+                        <i class="fas fa-print"></i> Imprimir Informe
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="resetForm()">Limpiar</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-calculator"></i> Calcular Riesgo
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="signatures">
+            <div class="sig-line">Firma Oficial de Cumplimiento</div>
+            <div class="sig-line">Firma Aprobación Final</div>
+        </div>
+        <div class="print-footer">
+            <p>Reporte generado automáticamente por ASRIEL AML SUITE V17.2</p>
+        </div>
+
+    </main>
+
+    <script>
+        // Sidebar Toggle for Mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // Theme Management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('asriel_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeButton(savedTheme);
+            document.getElementById('print-date').innerText = 'Fecha de Evaluación: ' + new Date().toLocaleString('es-PA');
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('asriel_theme', newTheme);
+            updateThemeButton(newTheme);
+        }
+
+        function updateThemeButton(theme) {
+            const btn = document.getElementById('themeToggleBtn');
+            if (theme === 'light') {
+                btn.innerHTML = '<i class="fas fa-moon"></i> Modo Oscuro';
+            } else {
+                btn.innerHTML = '<i class="fas fa-sun"></i> Modo Claro';
+            }
+        }
+
+        let globalFactors = [];
+
+        // Fetch schema and build form
+        async function loadSchema() {
+            try {
+                const response = await fetch('risk_matrix_schema_v16.json');
+                if (!response.ok) throw new Error("Local JSON fetch failed");
+                const schema = await response.json();
+                globalFactors = schema.factors;
+                buildForm(schema.factors);
+            } catch (e) {
+                console.error("Error cargando esquema:", e);
+                document.getElementById('factorsContainer').innerHTML = `
+                    <div style="color:var(--status-high);">Error cargando "risk_matrix_schema_v16.json". Verifique los archivos en el servidor.</div>
+                `;
+            }
+        }
+
+        function buildForm(factors) {
+            const container = document.getElementById('factorsContainer');
+            container.innerHTML = '';
+
+            // Group basically in pairs using a grid
+            const grid = document.createElement('div');
+            grid.className = 'grid-2';
+
+            factors.forEach(f => {
+                const col = document.createElement('div');
+                col.className = 'factor-card';
+                col.innerHTML = `
+                    <h4>${f.name}</h4>
+                    <p>Peso: ${(f.weight * 100)}% - ${f.category}</p>
+                    <select id="${f.id}" class="form-control form-select" required>
+                        <option value="" disabled selected>-- Seleccione una opción --</option>
+                        ${f.options.map(opt => `<option value="${opt.value}" data-score="${opt.score}" data-label="${opt.label}">${opt.label} (${opt.score} pts)</option>`).join('')}
+                    </select>
+                `;
+                grid.appendChild(col);
+            });
+            container.appendChild(grid);
+        }
+
+        function calculateRisk() {
+            if (!document.getElementById('evaluationForm').checkValidity()) {
+                alert("Por favor, complete todos los campos requeridos.");
+                return;
+            }
+
+            let totalWeight = 0;
+            let weightedSum = 0;
+            let isPep = false;
+
+            globalFactors.forEach(f => {
+                const select = document.getElementById(f.id);
+                const option = select.options[select.selectedIndex];
+                const score = parseFloat(option.getAttribute('data-score')) || 1;
+                const weight = f.weight;
+                const label = option.getAttribute('data-label') || '';
+
+                if (label.toUpperCase().includes('PEP') || (f.id === 'factor_profile' && option.value === '5')) {
+                    isPep = true;
+                }
+
+                weightedSum += score * weight;
+                totalWeight += weight;
+            });
+
+            let finalScore = (totalWeight > 0) ? (weightedSum / totalWeight) : 1;
+
+            if (isPep) {
+                finalScore = 5.0; // Force MAX Risk
+            }
+
+            let level = 'Bajo';
+            let alertClass = 'low';
+
+            if (finalScore > 2.5 && finalScore <= 3.99) {
+                level = 'Medio';
+                alertClass = 'medium';
+            } else if (finalScore >= 4.0 || isPep) {
+                level = 'Alto';
+                alertClass = 'high';
+            }
+
+            // Update UI
+            const alertBox = document.getElementById('resultAlert');
+            const title = document.getElementById('resultTitle');
+            const desc = document.getElementById('resultDesc');
+
+            alertBox.className = `result-alert glass-panel ${alertClass}`;
+            alertBox.style.display = 'flex';
+
+            title.innerText = `Riesgo ${level} Confirmado ${isPep ? '(ALERTA PEP)' : ''}`;
+            desc.innerHTML = `Score Calculado: <strong>${finalScore.toFixed(2)}</strong> | Fecha: ${new Date().toLocaleString('es-PA')}`;
+
+            title.style.color = `var(--status-${alertClass})`;
+            document.getElementById('resultIcon').style.color = `var(--status-${alertClass})`;
+
+            // Show print button
+            document.getElementById('btnPrint').style.display = 'inline-flex';
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('evaluationForm').reset();
+            document.getElementById('resultAlert').style.display = 'none';
+            document.getElementById('btnPrint').style.display = 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadSchema();
+        });
+
+    </script>
+</body>
+
+</html>
